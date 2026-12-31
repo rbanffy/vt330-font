@@ -61,6 +61,28 @@ appear above the glyphs, and the first and last physical byte addresses for
 every scanline appear at the block edges. Multiple 32 KiB ROM images can be
 supplied; their filename stems must be unique to avoid output collisions.
 
+### Atlas images
+
+#### Records `0x000`-`0x07F`
+
+![E49 composite glyph atlas, records 0x000-0x07F](atlases/23-236E6-glyph-atlas-00.svg)
+
+#### Records `0x080`-`0x0FF`
+
+![E49 composite glyph atlas, records 0x080-0x0FF](atlases/23-236E6-glyph-atlas-01.svg)
+
+#### Records `0x100`-`0x17F`
+
+![E49 composite glyph atlas, records 0x100-0x17F](atlases/23-236E6-glyph-atlas-02.svg)
+
+#### Records `0x180`-`0x1FF`
+
+![E49 composite glyph atlas, records 0x180-0x1FF](atlases/23-236E6-glyph-atlas-03.svg)
+
+#### Records `0x200`-`0x24F`
+
+![E49 composite glyph atlas, records 0x200-0x24F](atlases/23-236E6-glyph-atlas-04.svg)
+
 ## ROM layout
 
 The first `0x5C80` bytes of E49 contain 592 paired bitmap records. For record
