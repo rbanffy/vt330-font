@@ -54,10 +54,11 @@ mkdir -p atlases
 python3 extract_glyph_atlas.py 23-236E6.bin -o atlases
 ```
 
-This writes 37 SVG images, one for each 16-record ROM bank. Each atlas shows
-the 10-bit and 6-bit fields side by side as a composite 16×20 glyph. Record
-numbers appear above the glyphs, and the first and last physical byte addresses
-for every scanline appear at the row edges. Multiple 32 KiB ROM images can be
+This writes 5 SVG images. Each atlas contains 8 rows of 16 glyph blocks,
+separated by a small gap and ordered by ROM record number. Each atlas shows the
+10-bit and 6-bit fields side by side as a composite 16×20 glyph. Record numbers
+appear above the glyphs, and the first and last physical byte addresses for
+every scanline appear at the block edges. Multiple 32 KiB ROM images can be
 supplied; their filename stems must be unique to avoid output collisions.
 
 ## ROM layout

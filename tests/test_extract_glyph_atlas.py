@@ -38,15 +38,19 @@ class ExtractGlyphAtlasTests(unittest.TestCase):
                 text=True,
             )
             paths = sorted(Path(output).glob("*.svg"))
-            self.assertEqual(len(paths), 37)
-            self.assertIn("Wrote 37 atlas SVGs", result.stdout)
+            self.assertEqual(len(paths), 5)
+            self.assertIn("Wrote 5 atlas SVGs", result.stdout)
             root = ET.parse(paths[0]).getroot()
             text = "".join(root.itertext())
             self.assertIn("0x0000", text)
             self.assertIn("0x0260", text)
-            self.assertIn("E49 glyph records 000-00F", text)
+            self.assertIn("E49 glyph records 000-07F", text)
+            self.assertIn(">000<", ET.tostring(root, encoding="unicode"))
+            self.assertIn(">07F<", ET.tostring(root, encoding="unicode"))
             last = ET.parse(paths[-1]).getroot()
-            self.assertIn("0x5B80", "".join(last.itertext()))
+            last_text = "".join(last.itertext())
+            self.assertIn("E49 glyph records 200-24F", last_text)
+            self.assertIn("0x5A00", last_text)
 
     def test_multiple_inputs_reject_output_collisions(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -72,7 +76,7 @@ class ExtractGlyphAtlasTests(unittest.TestCase):
             directory = Path(directory)
             rom = directory / "font.bin"
             rom.write_bytes(bytes(atlas.ROM_SIZE))
-            existing = atlas.output_paths(rom, directory)[12]
+            existing = atlas.output_paths(rom, directory)[2]
             existing.write_text("keep", encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "extract_glyph_atlas.py"),
