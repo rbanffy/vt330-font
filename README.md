@@ -1,6 +1,107 @@
 # vt330-font
-A TTF version of the VT-330 ROM fonts
 
-<img width="867" height="610" alt="image" src="https://github.com/user-attachments/assets/9077de40-fc0e-4f35-aa9f-2ea62c2d123e" />
+TrueType fonts reconstructed from the DEC VT-330 E49 character ROM.
 
-<img width="854" height="587" alt="image" src="https://github.com/user-attachments/assets/90eb282c-1b26-49e9-a6b0-a3656aa0eda0" />
+## Files
+
+- `vt330-80.ttf` — the 10-pixel-wide font used by 80-column text mode.
+- `vt330-132.ttf` — the 6-pixel-wide font used by 132-column text mode.
+- `23-236E6.bin` — the 32 KiB E49 character ROM used as the generator input.
+- `generate_fonts.py` — reconstructs the two standard fonts and optional
+  experimental font specimens from the ROM.
+- `extract_glyph_atlas.py` — extracts every paired 16×20 bitmap record as
+  labeled, dependency-free SVG atlases.
+
+The general VT330/VT340 firmware, schematic, PAL, framebuffer, ReGIS,
+Tektronix, and CPU reverse-engineering work now lives in
+[`vt340-reverse-engineering`](https://github.com/rbanffy/vt340-reverse-engineering).
+
+## Generate the fonts
+
+Install the Python dependency:
+
+```sh
+python3 -m pip install -r requirements.txt
+```
+
+Create an output directory and generate both standard fonts:
+
+```sh
+mkdir -p generated
+python3 generate_fonts.py 23-236E6.bin -o generated
+```
+
+The output directory must already exist. The generator refuses to overwrite
+existing fonts.
+
+To reproduce the optional experimental specimens as well:
+
+```sh
+mkdir -p experimental
+python3 generate_fonts.py 23-236E6.bin -o experimental --experimental
+```
+
+This writes the two standard fonts plus five experimental ROM specimens.
+The experimental specimens are font-extraction experiments; their original
+terminal usage is not assigned by this repository.
+
+## Generate SVG glyph atlases
+
+Create an output directory and extract the complete paired-record region:
+
+```sh
+mkdir -p atlases
+python3 extract_glyph_atlas.py 23-236E6.bin -o atlases
+```
+
+This writes 37 SVG images, one for each 16-record ROM bank. Each atlas shows
+the 10-bit and 6-bit fields side by side as a composite 16×20 glyph. Record
+numbers appear above the glyphs, and the first and last physical byte addresses
+for every scanline appear at the row edges. Multiple 32 KiB ROM images can be
+supplied; their filename stems must be unique to avoid output collisions.
+
+## ROM layout
+
+The first `0x5C80` bytes of E49 contain 592 paired bitmap records. For record
+`g` and scanline `y` (`0 <= y < 20`), the little-endian word is at:
+
+```text
+offset = (g // 16) * 0x280 + y * 0x20 + (g % 16) * 2
+word   = ROM[offset] | (ROM[offset + 1] << 8)
+wide   = word & 0x03FF       # 10-pixel field, bits 0-9
+narrow = word >> 10         # 6-pixel field, bits 10-15
+```
+
+Pixels are least-significant bit first, left to right. The standard font
+generator uses records `0x000`-`0x0FF`, maps ASCII/Latin-1 and DEC special
+graphics, and reserves `U+E000`-`U+E0FF` for the original ROM slots.
+
+Experimental outputs use these additional coherent bitmap regions:
+
+| Output | ROM field | Space record | A record | Source scanlines | Row shift |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `vt330-experimental-80-alternate.ttf` | 10-bit | `0x190` | `0x1B1` | 0-19 | 0 |
+| `vt330-experimental-80-upper.ttf` | 10-bit | `0x1F0` | `0x211` | 0-11 | +5 |
+| `vt330-experimental-80-lower.ttf` | 10-bit | `0x1F0` | `0x211` | 13-19 | -4 |
+| `vt330-experimental-132-upper.ttf` | 6-bit | `0x190` | `0x1B1` | 0-9 | +7 |
+| `vt330-experimental-132-lower.ttf` | 6-bit | `0x190` | `0x1B1` | 11-19 | -2 |
+
+The row shifts align vertically stacked source forms for standalone font use;
+they are not claims about how the terminal display controller addresses those
+records.
+
+## Verify
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The tests require `23-236E6.bin`, compare all generated pixels, mappings, and
+horizontal metrics with the committed standard fonts, and check the
+experimental extraction and input-safety behavior.
+
+## Examples
+
+<img width="867" height="610" alt="80-column VT-330 font example" src="https://github.com/user-attachments/assets/9077de40-fc0e-4f35-aa9f-2ea62c2d123e" />
+
+<img width="854" height="587" alt="132-column VT-330 font example" src="https://github.com/user-attachments/assets/90eb282c-1b26-49e9-a6b0-a3656aa0eda0" />

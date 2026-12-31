@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local generation checks
+generated/
+
+# The ROM file (until it's proven it's not copyrighted)
+23-236E6.bin
