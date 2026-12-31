@@ -103,15 +103,16 @@ Experimental outputs use these additional coherent bitmap regions:
 
 | Output | ROM field | Space record | A record | Source scanlines | Row shift |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `vt330-experimental-80-alternate.ttf` | 10-bit | `0x190` | `0x1B1` | 0-19 | 0 |
-| `vt330-experimental-80-upper.ttf` | 10-bit | `0x1F0` | `0x211` | 0-11 | +5 |
-| `vt330-experimental-80-lower.ttf` | 10-bit | `0x1F0` | `0x211` | 13-19 | -4 |
-| `vt330-experimental-132-upper.ttf` | 6-bit | `0x190` | `0x1B1` | 0-9 | +7 |
-| `vt330-experimental-132-lower.ttf` | 6-bit | `0x190` | `0x1B1` | 11-19 | -2 |
+| `vt330-experimental-10x20-alternate.ttf` | 10-bit | `0x190` | `0x1B1` | 0-19 | 0 |
+| `vt330-experimental-10x12-upper.ttf` | 10-bit | `0x1F0` | `0x211` | 0-11 | +5 |
+| `vt330-experimental-10x7-lower.ttf` | 10-bit | `0x1F0` | `0x211` | 13-19 | -4 |
+| `vt330-experimental-6x10-upper.ttf` | 6-bit | `0x190` | `0x1B1` | 0-9 | +7 |
+| `vt330-experimental-6x9-lower.ttf` | 6-bit | `0x190` | `0x1B1` | 11-19 | -2 |
 
 The row shifts align vertically stacked source forms for standalone font use;
 they are not claims about how the terminal display controller addresses those
-records.
+records. The dimensions in the filenames are the largest glyph bitmap in each
+monospaced specimen.
 
 ## Verify
 

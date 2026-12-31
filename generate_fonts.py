@@ -22,11 +22,11 @@ SPECIAL = {
 }
 EXPERIMENTAL = (
     # filename suffix, family, width, record for ASCII space, source rows, row shift
-    ("80-alternate", "Wide Alternate", 10, 0x190, range(20), 0),
-    ("80-upper", "Wide Upper", 10, 0x1F0, range(12), 5),
-    ("80-lower", "Wide Lower", 10, 0x1F0, range(13, 20), -4),
-    ("132-upper", "Narrow Upper", 6, 0x190, range(10), 7),
-    ("132-lower", "Narrow Lower", 6, 0x190, range(11, 20), -2),
+    ("10x20-alternate", "10x20 Alternate", 10, 0x190, range(20), 0),
+    ("10x12-upper", "10x12 Upper", 10, 0x1F0, range(12), 5),
+    ("10x7-lower", "10x7 Lower", 10, 0x1F0, range(13, 20), -4),
+    ("6x10-upper", "6x10 Upper", 6, 0x190, range(10), 7),
+    ("6x9-lower", "6x9 Lower", 6, 0x190, range(11, 20), -2),
 )
 
 
@@ -152,7 +152,7 @@ def make_experimental_font(rom, suffix, family, width, base, rows, shift):
     return build_font(
         width, glyphs, cmap, f"VT330 Experimental {family}",
         f"VT330-Experimental-{suffix}",
-        f"Experimental ASCII-like glyphs from DEC ROM records "
+        f"Experimental monospaced {width}x{len(rows)} ASCII-like glyphs from DEC ROM records "
         f"{base:03X}-{base + 0x5E:03X}. Repertoire and original use unverified.",
     )
 

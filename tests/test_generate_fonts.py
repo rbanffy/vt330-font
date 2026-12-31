@@ -48,11 +48,11 @@ class GeneratedFontTests(unittest.TestCase):
 
     def test_experimental_fonts_extract_and_align_each_ascii_glyph(self):
         variants = (
-            ("80-alternate", 10, 0x190, 0, 20, 0),
-            ("80-upper", 10, 0x1F0, 0, 12, 5),
-            ("80-lower", 10, 0x1F0, 13, 20, -4),
-            ("132-upper", 6, 0x190, 0, 10, 7),
-            ("132-lower", 6, 0x190, 11, 20, -2),
+            ("10x20-alternate", 10, 0x190, 0, 20, 0),
+            ("10x12-upper", 10, 0x1F0, 0, 12, 5),
+            ("10x7-lower", 10, 0x1F0, 13, 20, -4),
+            ("6x10-upper", 6, 0x190, 0, 10, 7),
+            ("6x9-lower", 6, 0x190, 11, 20, -2),
         )
         rom = ROM.read_bytes()
         with tempfile.TemporaryDirectory() as output:
@@ -103,7 +103,7 @@ class GeneratedFontTests(unittest.TestCase):
 
     def test_experimental_collision_does_not_create_other_fonts(self):
         with tempfile.TemporaryDirectory() as directory:
-            existing = Path(directory) / "vt330-experimental-80-upper.ttf"
+            existing = Path(directory) / "vt330-experimental-10x12-upper.ttf"
             existing.write_bytes(b"keep")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "generate_fonts.py"), str(ROM),
