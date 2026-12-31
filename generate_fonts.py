@@ -20,7 +20,7 @@ SPECIAL = {
     0x2534: 0x17, 0x252C: 0x18, 0x2502: 0x19, 0x2264: 0x1A,
     0x2265: 0x1B, 0x03C0: 0x1C, 0x2260: 0x1D, 0x2421: 0x7F,
 }
-EXPERIMENTAL = (
+ADDITIONAL_FONTS = (
     # filename suffix, family, width, record for ASCII space, source rows, row shift
     ("10x20-alternate", "10x20 Alternate", 10, 0x190, range(20), 0),
     ("10x12-upper", "10x12 Upper", 10, 0x1F0, range(12), 5),
@@ -139,7 +139,7 @@ def make_font(rom, columns):
     )
 
 
-def make_experimental_font(rom, suffix, family, width, base, rows, shift):
+def make_additional_font(rom, suffix, family, width, base, rows, shift):
     glyphs = {}
     cmap = {}
     for code in range(0x20, 0x7F):
@@ -150,10 +150,10 @@ def make_experimental_font(rom, suffix, family, width, base, rows, shift):
         glyphs[name] = outline(pixels)
         cmap[code] = name
     return build_font(
-        width, glyphs, cmap, f"VT330 Experimental {family}",
-        f"VT330-Experimental-{suffix}",
-        f"Experimental monospaced {width}x{len(rows)} ASCII-like glyphs from DEC ROM records "
-        f"{base:03X}-{base + 0x5E:03X}. Repertoire and original use unverified.",
+        width, glyphs, cmap, f"VT330 {family}",
+        f"VT330-{suffix}",
+        f"Monospaced {width}x{len(rows)} ASCII-like glyphs from DEC ROM records "
+        f"{base:03X}-{base + 0x5E:03X}.",
     )
 
 
@@ -162,8 +162,6 @@ def main():
     parser.add_argument("rom", type=Path, help="32 KiB E49 character ROM image")
     parser.add_argument("-o", "--output-dir", type=Path, required=True,
                         help="existing output directory; existing fonts are not overwritten")
-    parser.add_argument("--experimental", action="store_true",
-                        help="also generate experimental fonts from additional ROM records")
     args = parser.parse_args()
 
     rom = args.rom.read_bytes()
@@ -172,8 +170,7 @@ def main():
     if not args.output_dir.is_dir():
         parser.error(f"output directory does not exist: {args.output_dir}")
     filenames = [f"vt330-{columns}.ttf" for columns in (80, 132)]
-    if args.experimental:
-        filenames.extend(f"vt330-experimental-{spec[0]}.ttf" for spec in EXPERIMENTAL)
+    filenames.extend(f"vt330-{spec[0]}.ttf" for spec in ADDITIONAL_FONTS)
     paths = [args.output_dir / name for name in filenames]
     for path in paths:
         if path.exists():
@@ -181,8 +178,8 @@ def main():
     for columns, path in zip((80, 132), paths[:2]):
         make_font(rom, columns).save(path)
         print(f"Wrote {path}")
-    for spec, path in zip(EXPERIMENTAL, paths[2:]):
-        make_experimental_font(rom, *spec).save(path)
+    for spec, path in zip(ADDITIONAL_FONTS, paths[2:]):
+        make_additional_font(rom, *spec).save(path)
         print(f"Wrote {path}")
 
 

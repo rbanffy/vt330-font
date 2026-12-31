@@ -46,7 +46,7 @@ class GeneratedFontTests(unittest.TestCase):
                                     f"{name} pixel ({x}, {y})",
                                 )
 
-    def test_experimental_fonts_extract_and_align_each_ascii_glyph(self):
+    def test_additional_fonts_extract_and_align_each_ascii_glyph(self):
         variants = (
             ("10x20-alternate", 10, 0x190, 0, 20, 0),
             ("10x12-upper", 10, 0x1F0, 0, 12, 5),
@@ -58,12 +58,12 @@ class GeneratedFontTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(
                 [sys.executable, str(ROOT / "generate_fonts.py"), str(ROM),
-                 "-o", output, "--experimental"],
+                 "-o", output],
                 check=True, capture_output=True, text=True,
             )
             for suffix, width, base, first, last, shift in variants:
                 with self.subTest(variant=suffix):
-                    font = TTFont(Path(output) / f"vt330-experimental-{suffix}.ttf")
+                    font = TTFont(Path(output) / f"vt330-{suffix}.ttf")
                     cmap = font.getBestCmap()
                     self.assertEqual(set(cmap), set(range(0x20, 0x7F)))
                     glyphs = font.getGlyphSet()
@@ -101,13 +101,13 @@ class GeneratedFontTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("expected a 32768-byte ROM", result.stderr)
 
-    def test_experimental_collision_does_not_create_other_fonts(self):
+    def test_additional_font_collision_does_not_create_other_fonts(self):
         with tempfile.TemporaryDirectory() as directory:
-            existing = Path(directory) / "vt330-experimental-10x12-upper.ttf"
+            existing = Path(directory) / "vt330-10x12-upper.ttf"
             existing.write_bytes(b"keep")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "generate_fonts.py"), str(ROM),
-                 "-o", directory, "--experimental"],
+                 "-o", directory],
                 capture_output=True, text=True,
             )
             self.assertNotEqual(result.returncode, 0)

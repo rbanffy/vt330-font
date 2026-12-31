@@ -6,9 +6,13 @@ TrueType fonts reconstructed from the DEC VT-330 E49 character ROM.
 
 - `vt330-80.ttf` — the 10-pixel-wide font used by 80-column text mode.
 - `vt330-132.ttf` — the 6-pixel-wide font used by 132-column text mode.
+- `vt330-10x20-alternate.ttf` — alternate 10×20 graphics font.
+- `vt330-10x12-upper.ttf` and `vt330-10x7-lower.ttf` — vertically packed
+  10-pixel graphics fonts.
+- `vt330-6x10-upper.ttf` and `vt330-6x9-lower.ttf` — vertically packed
+  6-pixel graphics fonts.
 - `23-236E6.bin` — the 32 KiB E49 character ROM used as the generator input.
-- `generate_fonts.py` — reconstructs the two standard fonts and optional
-  experimental font specimens from the ROM.
+- `generate_fonts.py` — reconstructs all seven fonts from the ROM.
 - `extract_glyph_atlas.py` — extracts every paired 16×20 bitmap record as
   labeled, dependency-free SVG atlases.
 
@@ -24,7 +28,7 @@ Install the Python dependency:
 python3 -m pip install -r requirements.txt
 ```
 
-Create an output directory and generate both standard fonts:
+Create an output directory and generate all seven fonts:
 
 ```sh
 mkdir -p generated
@@ -32,18 +36,8 @@ python3 generate_fonts.py 23-236E6.bin -o generated
 ```
 
 The output directory must already exist. The generator refuses to overwrite
-existing fonts.
-
-To reproduce the optional experimental specimens as well:
-
-```sh
-mkdir -p experimental
-python3 generate_fonts.py 23-236E6.bin -o experimental --experimental
-```
-
-This writes the two standard fonts plus five experimental ROM specimens.
-The experimental specimens are font-extraction experiments; their original
-terminal usage is not assigned by this repository.
+existing fonts. This writes the two normal terminal-text fonts and five
+additional graphics-era ROM fonts.
 
 ## Generate SVG glyph atlases
 
@@ -99,15 +93,15 @@ Pixels are least-significant bit first, left to right. The standard font
 generator uses records `0x000`-`0x0FF`, maps ASCII/Latin-1 and DEC special
 graphics, and reserves `U+E000`-`U+E0FF` for the original ROM slots.
 
-Experimental outputs use these additional coherent bitmap regions:
+The additional outputs use these coherent bitmap regions:
 
 | Output | ROM field | Space record | A record | Source scanlines | Row shift |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `vt330-experimental-10x20-alternate.ttf` | 10-bit | `0x190` | `0x1B1` | 0-19 | 0 |
-| `vt330-experimental-10x12-upper.ttf` | 10-bit | `0x1F0` | `0x211` | 0-11 | +5 |
-| `vt330-experimental-10x7-lower.ttf` | 10-bit | `0x1F0` | `0x211` | 13-19 | -4 |
-| `vt330-experimental-6x10-upper.ttf` | 6-bit | `0x190` | `0x1B1` | 0-9 | +7 |
-| `vt330-experimental-6x9-lower.ttf` | 6-bit | `0x190` | `0x1B1` | 11-19 | -2 |
+| `vt330-10x20-alternate.ttf` | 10-bit | `0x190` | `0x1B1` | 0-19 | 0 |
+| `vt330-10x12-upper.ttf` | 10-bit | `0x1F0` | `0x211` | 0-11 | +5 |
+| `vt330-10x7-lower.ttf` | 10-bit | `0x1F0` | `0x211` | 13-19 | -4 |
+| `vt330-6x10-upper.ttf` | 6-bit | `0x190` | `0x1B1` | 0-9 | +7 |
+| `vt330-6x9-lower.ttf` | 6-bit | `0x190` | `0x1B1` | 11-19 | -2 |
 
 The row shifts align vertically stacked source forms for standalone font use;
 they are not claims about how the terminal display controller addresses those
@@ -122,6 +116,11 @@ The standard outputs are directly associated with normal terminal text:
 | --- | --- | --- |
 | `vt330-80.ttf` | normal 80-column text | 10×20 |
 | `vt330-132.ttf` | normal 132-column text | 6×20 |
+| `vt330-10x20-alternate.ttf` | additional graphics text | 10×20 |
+| `vt330-10x12-upper.ttf` | upper graphics source | 10×12 |
+| `vt330-10x7-lower.ttf` | lower graphics source | 10×7 |
+| `vt330-6x10-upper.ttf` | upper graphics source | 6×10 |
+| `vt330-6x9-lower.ttf` | lower graphics source | 6×9 |
 
 The graphics parsers use controller source rectangles rather than selecting
 these TTF files by name. The firmware proves the following for the original
@@ -134,8 +133,11 @@ VT330/VT340 program set:
 | line/point/vector graphics | no character font | not applicable |
 
 Tektronix escape `9` shares the 8×13 raster crop with `8`, `1`, `2`, and `3`
-but uses different spacing state. None of the five experimental TTF specimens
-has a proven one-to-one assignment to Tektronix or ReGIS yet. See
+but uses different spacing state. The five additional TTFs are direct,
+standalone extractions of the identified ROM regions; the DC7051 still derives
+its final 5- and 8-pixel-wide display crops through controller addressing, so
+they are not asserted to be one-for-one selectable desktop fonts for a
+Tektronix or ReGIS mode. See
 [`vt340-reverse-engineering`](https://github.com/rbanffy/vt340-reverse-engineering),
 especially `GRAPHICS-RENDERING.md`, for the current evidence and unresolved
 controller-address transform.
@@ -147,8 +149,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests require `23-236E6.bin`, compare all generated pixels, mappings, and
-horizontal metrics with the committed standard fonts, and check the
-experimental extraction and input-safety behavior.
+horizontal metrics with the committed normal fonts, and check all additional
+font extraction and input-safety behavior.
 
 ## Examples
 
