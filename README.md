@@ -114,6 +114,32 @@ they are not claims about how the terminal display controller addresses those
 records. The dimensions in the filenames are the largest glyph bitmap in each
 monospaced specimen.
 
+## VT330/VT340 mode attribution
+
+The standard outputs are directly associated with normal terminal text:
+
+| Output | Mode use | Bitmap |
+| --- | --- | --- |
+| `vt330-80.ttf` | normal 80-column text | 10×20 |
+| `vt330-132.ttf` | normal 132-column text | 6×20 |
+
+The graphics parsers use controller source rectangles rather than selecting
+these TTF files by name. The firmware proves the following for the original
+VT330/VT340 program set:
+
+| Subsystem | Proven font/crop selection | Remaining physical mapping |
+| --- | --- | --- |
+| Tektronix 4010/4014 | 8×13 and 5×8/5×7 aligned crops; 8×20 and 5×10 enlarged crops | Mapping controller origins through the DC7051 VAD/ADD bus to E49 specimens |
+| ReGIS | normal-text special case for size 0, or 8×20 cells from six 24-by-4 controller source windows | Mapping each descriptor through the VAD/ADD bus to E49 fields |
+| line/point/vector graphics | no character font | not applicable |
+
+Tektronix escape `9` shares the 8×13 raster crop with `8`, `1`, `2`, and `3`
+but uses different spacing state. None of the five experimental TTF specimens
+has a proven one-to-one assignment to Tektronix or ReGIS yet. See
+[`vt340-reverse-engineering`](https://github.com/rbanffy/vt340-reverse-engineering),
+especially `GRAPHICS-RENDERING.md`, for the current evidence and unresolved
+controller-address transform.
+
 ## Verify
 
 ```sh
